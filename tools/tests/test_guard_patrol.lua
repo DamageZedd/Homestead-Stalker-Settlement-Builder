@@ -244,7 +244,7 @@ end
 local function read(p) local f = assert(io.open(p, "rb")); local s = f:read("*a"); f:close(); return s end
 do
     local main = read("00_Core/gamedata/scripts/stalker_camp_builder.script")
-    ok(main:find("guard_patrols = false,", 1, true), "default is off")
+    ok(main:find("guard_patrols = true,", 1, true), "default is on")
     ok(main:find('guard_patrols = "stalker_camp_builder/jobs/guard_patrols"', 1, true), "MCM path")
     ok(main:find("local _ = stalker_camp_builder_patrol", 1, true), "module loaded in on_game_start")
     local fn_start = main:find("function npc_on_update(npc)", 1, true)
@@ -256,7 +256,7 @@ do
     ok(enemy and hook and temp and dispatch and enemy < hook and temp < hook and hook < dispatch,
         "hook after the combat return and temp target, before the job dispatch")
     local mcm = read("00_Core/gamedata/scripts/stalker_camp_builder_mcm.script")
-    ok(mcm:find('{ id = "guard_patrols", type = "check", val = 1, def = false }', 1, true), "MCM check, default off")
+    ok(mcm:find('{ id = "guard_patrols", type = "check", val = 1, def = true }', 1, true), "MCM check, default on")
     for _, lang in ipairs({ "eng", "rus" }) do
         local x = read("00_Core/gamedata/configs/text/" .. lang .. "/ui_st_stalker_camp_builder.xml")
         ok(x:find('id="ui_mcm_stalker_camp_builder_guard_patrols"', 1, true), lang .. " label")

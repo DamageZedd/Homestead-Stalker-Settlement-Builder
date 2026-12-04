@@ -1,5 +1,5 @@
 -- stalker_camp_builder_patrol.script
--- Guard patrols (MCM "Guard patrols", jobs group, off by default). With the option on, a settler on
+-- Guard patrols (MCM "Guard patrols", jobs group, on by default). With the option on, a settler on
 -- the Guard job walks a loop of points around the settlement flag, inside the camp boundary, and
 -- pauses at each point, instead of holding a post. A guard with a post the player set by hand
 -- (survivor.assigned_pos) keeps holding it.

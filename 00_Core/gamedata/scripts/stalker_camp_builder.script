@@ -918,7 +918,7 @@ local defaults = {
     show_rival_camp_map_spots = true, -- When true, rival camp map spots are shown.
     settlement_map_spot_style = 0,    -- 0: Tactical Base (Homestead), 1: PAW Stalker Pin, 2: Classic Green Dot
     outpost_map_spot_style = 0,       -- 0: Faction Badges & Insignias, 1: Tactical Outposts, 2: PAW Pushpins, 3: Classic Dots
-    guard_patrols = false,            -- Guards walk a loop inside the settlement instead of holding a post (stalker_camp_builder_patrol).
+    guard_patrols = true,             -- Guards walk a loop inside the settlement instead of holding a post (stalker_camp_builder_patrol).
     enable_surplus_cap = true,        -- Anti-flooding surplus governor: pauses crafters/cooks/medics when camp stores are abundant.
     wood_stock_cap = 200,             -- Wood a camp stores before a Timber woodcutter pauses (Supply Surplus Cap on).
     scrap_stock_cap = 200,            -- Scrap metal a camp stores before a scrapper pauses (Supply Surplus Cap on).
@@ -3452,7 +3452,7 @@ function npc_on_update(npc)
         return
     end
 
-    -- guard patrols (MCM, off by default): a patrolling guard walks its loop instead of the post
+    -- guard patrols (MCM, on by default): a patrolling guard walks its loop instead of the post
     -- (a settler moved off Guard mid-patrol comes through once more so its patrol state is dropped)
     if sb.guard_patrol_tick and (my_survivor.job == "guard" or sb.guard_patrol_state[npc_id])
         and sb.guard_patrol_tick(npc, npc_id, my_camp, my_survivor, hub_obj, now_tg, guard_post_lvid) then
