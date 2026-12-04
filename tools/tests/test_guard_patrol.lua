@@ -66,6 +66,9 @@ do
     eq(sb.patrol_nearest_index(route, 91, -49), 3, "nearest point")
 end
 
+-- the hand-off to the post code happens well inside the 6 m at which it snaps a settler to the stand spot
+ok(P.return_dist + 2 < 6, "return distance leaves room for the stand-spot offset")
+
 -- mode switching
 eq(sb.patrol_mode(false, "guard", false, false, false), "none", "off: post as before")
 eq(sb.patrol_mode(true, "guard", false, false, false), "patrol", "on: patrol")

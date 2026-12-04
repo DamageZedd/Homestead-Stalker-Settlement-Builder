@@ -3453,7 +3453,8 @@ function npc_on_update(npc)
     end
 
     -- guard patrols (MCM, off by default): a patrolling guard walks its loop instead of the post
-    if my_survivor.job == "guard" and sb.guard_patrol_tick
+    -- (a settler moved off Guard mid-patrol comes through once more so its patrol state is dropped)
+    if sb.guard_patrol_tick and (my_survivor.job == "guard" or sb.guard_patrol_state[npc_id])
         and sb.guard_patrol_tick(npc, npc_id, my_camp, my_survivor, hub_obj, now_tg, guard_post_lvid) then
         return
     end

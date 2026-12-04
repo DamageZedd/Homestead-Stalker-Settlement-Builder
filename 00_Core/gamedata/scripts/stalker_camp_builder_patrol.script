@@ -31,7 +31,9 @@ local PATROL = {
     arrive_dist = 2.5,      -- metres from a point that count as reached
     leg_timeout_ms = 60000, -- a leg not finished by then is given up and the next point taken
     resync_gap_ms = 5000,   -- a longer gap between ticks (a fight, offline) restarts at the nearest point
-    return_dist = 5.0,      -- a guard walking back to the post hands over to the post code from this close
+    return_dist = 3.0,      -- a guard walking back hands over to the post code from this close: the post
+                            -- code snaps a settler more than 6 m from the stand spot (up to ~2 m from the
+                            -- post's own vertex), so this stays well under 6 - 2
     return_timeout_ms = 90000,
     edge_margin = 2.0,      -- points stay this far inside the boundary
     max_height = 10.0,      -- and within this height of the flag
