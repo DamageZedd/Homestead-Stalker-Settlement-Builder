@@ -1986,6 +1986,12 @@
     </string>
 
     <!-- MCM Jobs & Hunter Settings -->
+    <string id="ui_mcm_stalker_camp_builder_guard_patrols">
+        <text>Guard patrols</text>
+    </string>
+    <string id="ui_mcm_stalker_camp_builder_guard_patrols_desc">
+        <text>When enabled, settlers on the Guard job walk a loop of points around the settlement flag, inside the camp boundary, and stop at each point to keep watch, instead of standing at one post. A guard you gave a post by hand keeps holding it. Guards drop the patrol to fight, walk back to their posts while a raid or retaliation strike is on, and resume afterwards. Off: guards hold their posts as before.</text>
+    </string>
     <string id="ui_mcm_stalker_camp_builder_enable_surplus_cap">
         <text>Enable Supply Surplus Cap</text>
     </string>
