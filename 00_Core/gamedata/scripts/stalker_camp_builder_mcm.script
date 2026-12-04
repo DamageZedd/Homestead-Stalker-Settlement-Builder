@@ -49,6 +49,7 @@ function on_mcm_load()
         { id = "jobs", sh = true, text = "ui_mcm_stalker_camp_builder_jobs", gr = prepare_group({
             { id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_stalker_camp_builder_title", size = {512, 50}, spacing = 20 },
             { id = "jobs_header", type = "desc", text = "ui_mcm_stalker_camp_builder_jobs_desc", clr = {255, 255, 255, 255} },
+            { id = "guard_patrols", type = "check", val = 1, def = false },
             { id = "enable_surplus_cap", type = "check", val = 1, def = true },
             { id = "wood_stock_cap",  type = "track", val = 2, min = 20, max = 500, step = 10, def = 200 },
             { id = "scrap_stock_cap", type = "track", val = 2, min = 20, max = 500, step = 10, def = 200 },

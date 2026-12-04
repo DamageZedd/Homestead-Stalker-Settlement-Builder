@@ -1,0 +1,302 @@
+-- stalker_camp_builder_patrol.script
+-- Guard patrols (MCM "Guard patrols", jobs group, off by default). With the option on, a settler on
+-- the Guard job walks a loop of points around the settlement flag, inside the camp boundary, and
+-- pauses at each point, instead of holding a post. A guard with a post the player set by hand
+-- (survivor.assigned_pos) keeps holding it.
+--
+-- Fighting is left to the engine: npc_on_update returns before this module runs while the guard
+-- has an enemy, and camp_npc_move_to does nothing while it has a danger. While a raid or a
+-- retaliation strike is on (camp.active_raid), patrolling guards walk back to their post and
+-- defend from there as before; the patrol resumes from the nearest point once it is over.
+--
+-- Nothing here is saved: the route is rebuilt from the flag position and the level graph after a
+-- load, and the option itself lives in MCM. With the option off, a guard that never patrolled is
+-- not touched (guard_patrol_tick returns false at once).
+--
+-- The pure rules (no engine access) come first and are run by tools/tests/test_guard_patrol.lua;
+-- the runtime is below the "runtime" banner.
+
+local sb = stalker_camp_builder
+local mmin = math.min
+local mmax = math.max
+local msqrt = math.sqrt
+local mcos = math.cos
+local msin = math.sin
+local mpi = math.pi
+
+local PATROL = {
+    points = 6,             -- points on a guard's loop
+    pause_min_ms = 8000,    -- pause at each point
+    pause_max_ms = 20000,
+    arrive_dist = 2.5,      -- metres from a point that count as reached
+    leg_timeout_ms = 60000, -- a leg not finished by then is given up and the next point taken
+    resync_gap_ms = 5000,   -- a longer gap between ticks (a fight, offline) restarts at the nearest point
+    return_dist = 5.0,      -- a guard walking back to the post hands over to the post code from this close
+    return_timeout_ms = 90000,
+    edge_margin = 2.0,      -- points stay this far inside the boundary
+    max_height = 10.0,      -- and within this height of the flag
+    inner_scale = 0.7,      -- every second point sits this much closer to the flag (a zigzag, not a circle)
+    retry_ms = 60000,       -- a camp whose route could not be built is tried again after this
+}
+sb.guard_patrol_params = PATROL
+
+-- ----------------------------------------------------------------------------
+-- pure rules
+-- ----------------------------------------------------------------------------
+
+-- radius of the loop for a camp boundary (MCM 20-100 m, default 50)
+function sb.patrol_radius(boundary)
+    boundary = tonumber(boundary) or 50
+    return mmax(6, mmin(boundary * 0.6, boundary - 5))
+end
+
+-- offsets {dx, dz} from the flag for one guard. Each guard starts at its own angle and odd and even
+-- ids walk opposite ways, so two guards do not walk in step.
+function sb.patrol_ring_offsets(npc_id, boundary, n)
+    n = n or PATROL.points
+    npc_id = npc_id or 0
+    local r = sb.patrol_radius(boundary)
+    local step = 2 * mpi / n
+    local phase = ((npc_id * 37) % 360) * mpi / 180
+    local dir = (npc_id % 2 == 0) and 1 or -1
+    local out = {}
+    for i = 0, n - 1 do
+        local a = phase + dir * i * step
+        local ri = (i % 2 == 0) and r or r * PATROL.inner_scale
+        out[#out + 1] = { dx = mcos(a) * ri, dz = msin(a) * ri }
+    end
+    return out
+end
+
+-- a point found on the level graph is kept when it is inside the boundary and near the flag's height
+function sb.patrol_accept_point(hub, p, boundary)
+    if not (hub and p and p.x and p.z) then return false end
+    boundary = tonumber(boundary) or 50
+    local dx, dz = p.x - hub.x, p.z - hub.z
+    if msqrt(dx * dx + dz * dz) > boundary - PATROL.edge_margin then return false end
+    if p.y and hub.y and math.abs(p.y - hub.y) > PATROL.max_height then return false end
+    return true
+end
+
+-- candidates: list of {x, y, z, lvid}; returns the route (points in loop order, duplicates and
+-- points outside the boundary dropped), or nil when fewer than two points are left
+function sb.patrol_build_route(candidates, hub, boundary)
+    local route, seen = {}, {}
+    for i = 1, #candidates do
+        local p = candidates[i]
+        if p and p.lvid and not seen[p.lvid] and sb.patrol_accept_point(hub, p, boundary) then
+            seen[p.lvid] = true
+            route[#route + 1] = p
+        end
+    end
+    if #route < 2 then return nil end
+    return route
+end
+
+function sb.patrol_nearest_index(route, x, z)
+    local best, best_d = 1, math.huge
+    for i = 1, #route do
+        local dx, dz = route[i].x - x, route[i].z - z
+        local d = dx * dx + dz * dz
+        if d < best_d then best, best_d = i, d end
+    end
+    return best
+end
+
+-- what a guard does this tick: "patrol", "return" (walk back to the post: the patrol was switched
+-- off, a post was set, or a raid is on) or "none" (the usual guard code)
+function sb.patrol_mode(enabled, job, has_post, raid, was_patrolling)
+    if job ~= "guard" then return "none" end
+    if enabled and not has_post and not raid then return "patrol" end
+    if was_patrolling then return "return" end
+    return "none"
+end
+
+-- after a gap in the ticks the guard is somewhere else: restart from the nearest point
+function sb.patrol_resync(state, now, nearest_idx)
+    if state.last_tg and now - state.last_tg > PATROL.resync_gap_ms then
+        state.idx = nearest_idx
+        state.pause_until = nil
+        state.leg_tg = now
+    end
+    state.last_tg = now
+end
+
+-- one step of the loop. state: {idx, len, pause_until, leg_tg}; ctx: {now, dist, rand(a, b)}.
+-- Returns "walk" (to route[state.idx]), "arrive" (just reached it: start the pause) or "pause".
+function sb.patrol_step(state, ctx)
+    local now = ctx.now
+    if state.pause_until then
+        if now < state.pause_until then return "pause" end
+        state.pause_until = nil
+        state.idx = (state.idx % state.len) + 1
+        state.leg_tg = now
+        return "walk"
+    end
+    if ctx.dist and ctx.dist <= PATROL.arrive_dist then
+        local rand = ctx.rand or math.random
+        state.pause_until = now + rand(PATROL.pause_min_ms, PATROL.pause_max_ms)
+        return "arrive"
+    end
+    state.leg_tg = state.leg_tg or now
+    if now - state.leg_tg > PATROL.leg_timeout_ms then
+        -- stuck on this leg (a door, a piece of furniture on the point): take the next one
+        state.idx = (state.idx % state.len) + 1
+        state.leg_tg = now
+    end
+    return "walk"
+end
+
+-- ----------------------------------------------------------------------------
+-- runtime
+-- ----------------------------------------------------------------------------
+
+local INVALID_LVID = 4294967295
+local PAUSE_ANIMS = { "guard", "threat_na", "wait_na" }
+local OFFSET_SCALES = { 1, 0.6 }
+local patrol_state = {}   -- npc_id -> state; runtime only, never saved
+sb.guard_patrol_state = patrol_state
+
+local function valid_lvid(lvid)
+    return lvid and lvid >= 0 and lvid < INVALID_LVID
+end
+
+local function build_route(npc, npc_id, hub_obj, boundary)
+    local hp = hub_obj.position
+    local offs = sb.patrol_ring_offsets(npc_id, boundary, PATROL.points)
+    local cands = {}
+    local v = vector()
+    for i = 1, #offs do
+        local o = offs[i]
+        -- an offset off the mesh (a wall, a slope) is tried again closer to the flag
+        for _, scale in ipairs(OFFSET_SCALES) do
+            v:set(hp.x + o.dx * scale, hp.y, hp.z + o.dz * scale)
+            local lvid = level.vertex_id(v)
+            if valid_lvid(lvid) and npc:accessible(lvid) then
+                local p = level.vertex_position(lvid)
+                cands[#cands + 1] = { x = p.x, y = p.y, z = p.z, lvid = lvid }
+                break
+            end
+        end
+    end
+    return sb.patrol_build_route(cands, { x = hp.x, y = hp.y, z = hp.z }, boundary)
+end
+
+local function quiet_guard(npc_id)
+    local st = db.storage[npc_id]
+    if st then
+        if st.corpse_detection then st.corpse_detection.enabled = false end
+        if st.gather_items then st.gather_items.gather_items_enabled = false end
+        if st.help_wounded then st.help_wounded.help_wounded_enabled = false end
+    end
+    return st
+end
+
+-- send the guard to lvid; the beh scheme's rally vertex follows it so the two do not pull apart
+local function walk_to(npc, npc_id, lvid)
+    pcall(function() npc:disable_info_portion("npcx_beh_wait") end)
+    local st = quiet_guard(npc_id)
+    if st and type(st.beh) == "table" then
+        st.beh.rally_lvid = lvid
+        st.beh.am_i_reached = nil
+    end
+    sb.camp_npc_move_to(npc, lvid)
+end
+
+-- Called from npc_on_update for a settler at home, after the combat and leash checks and before the
+-- job code. Returns true when it handled the guard this tick (the job code is then skipped).
+-- post_lvid_fn(npc, npc_id, camp, survivor, hub_obj) gives the guard's usual post.
+function sb.guard_patrol_tick(npc, npc_id, camp, survivor, hub_obj, now_tg, post_lvid_fn)
+    local state = patrol_state[npc_id]
+    if survivor.job ~= "guard" then
+        if state then patrol_state[npc_id] = nil end
+        return false
+    end
+    local enabled = sb.cfg.guard_patrols == true
+    if not enabled and not state then return false end
+
+    local mode = sb.patrol_mode(enabled, survivor.job, survivor.assigned_pos ~= nil,
+        camp.active_raid ~= nil, state and state.patrolling)
+    if mode == "none" then
+        if state then patrol_state[npc_id] = nil end
+        return false
+    end
+
+    if not state then
+        state = {}
+        patrol_state[npc_id] = state
+    end
+
+    if mode == "patrol" then
+        local boundary = sb.cfg.boundary_dist or 50
+        local key = tostring(hub_obj.id) .. ":" .. tostring(boundary)
+        if state.key ~= key and not (state.fail_key == key and now_tg < (state.retry_tg or 0)) then
+            state.route = build_route(npc, npc_id, hub_obj, boundary)
+            state.len = state.route and #state.route or 0
+            state.key = state.route and key or nil
+            state.fail_key = (not state.route) and key or nil
+            state.retry_tg = now_tg + PATROL.retry_ms
+            if state.route then
+                local p = npc:position()
+                state.idx = sb.patrol_nearest_index(state.route, p.x, p.z)
+                state.pause_until, state.anim = nil, nil
+                state.leg_tg, state.last_tg = now_tg, now_tg
+            end
+        end
+        if state.key ~= key then
+            -- no loop fits here: hold the post as before
+            if not state.patrolling then return false end
+            mode = "return"
+        end
+    end
+
+    if mode == "return" then
+        state.return_tg = state.return_tg or now_tg
+        local post_lvid = post_lvid_fn and post_lvid_fn(npc, npc_id, camp, survivor, hub_obj)
+        local done = (not valid_lvid(post_lvid)) or (now_tg - state.return_tg > PATROL.return_timeout_ms)
+        if not done then
+            done = npc:position():distance_to(level.vertex_position(post_lvid)) <= PATROL.return_dist
+        end
+        if done then
+            -- the post code takes over; the patrol starts again from the nearest point when it can
+            state.patrolling, state.return_tg, state.key, state.anim = nil, nil, nil, nil
+            if not enabled then patrol_state[npc_id] = nil end
+            return false
+        end
+        walk_to(npc, npc_id, post_lvid)
+        return true
+    end
+
+    state.patrolling = true
+    state.return_tg = nil
+    local route = state.route
+    local my_pos = npc:position()
+    sb.patrol_resync(state, now_tg, sb.patrol_nearest_index(route, my_pos.x, my_pos.z))
+
+    local pt = route[state.idx] or route[1]
+    local dx, dz = my_pos.x - pt.x, my_pos.z - pt.z
+    local action = sb.patrol_step(state, { now = now_tg, dist = msqrt(dx * dx + dz * dz) })
+    pt = route[state.idx] or route[1]
+
+    if action == "walk" then
+        state.anim = nil
+        walk_to(npc, npc_id, pt.lvid)
+        return true
+    end
+
+    -- at a point: stand and watch outwards, as a guard at a post does
+    if not state.anim then
+        state.anim = PAUSE_ANIMS[math.random(#PAUSE_ANIMS)]
+        if sb.camp_npc_arrive then sb.camp_npc_arrive(npc) end
+    end
+    quiet_guard(npc_id)
+    local hp = hub_obj.position
+    local ox, oz = pt.x - hp.x, pt.z - hp.z
+    local len = msqrt(ox * ox + oz * oz)
+    if len < 0.01 then ox, oz, len = 1, 0, 1 end
+    local look_pos = vector():set(pt.x + ox / len * 5, pt.y, pt.z + oz / len * 5)
+    if sb.setup_settler_beh_logic then
+        sb.setup_settler_beh_logic(npc, pt.lvid, look_pos, state.anim)
+    end
+    return true
+end

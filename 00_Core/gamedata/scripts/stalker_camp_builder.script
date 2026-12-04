@@ -918,6 +918,7 @@ local defaults = {
     show_rival_camp_map_spots = true, -- When true, rival camp map spots are shown.
     settlement_map_spot_style = 0,    -- 0: Tactical Base (Homestead), 1: PAW Stalker Pin, 2: Classic Green Dot
     outpost_map_spot_style = 0,       -- 0: Faction Badges & Insignias, 1: Tactical Outposts, 2: PAW Pushpins, 3: Classic Dots
+    guard_patrols = false,            -- Guards walk a loop inside the settlement instead of holding a post (stalker_camp_builder_patrol).
     enable_surplus_cap = true,        -- Anti-flooding surplus governor: pauses crafters/cooks/medics when camp stores are abundant.
     wood_stock_cap = 200,             -- Wood a camp stores before a Timber woodcutter pauses (Supply Surplus Cap on).
     scrap_stock_cap = 200,            -- Scrap metal a camp stores before a scrapper pauses (Supply Surplus Cap on).
@@ -1001,6 +1002,7 @@ local mcm_option_path = {
     settlement_map_spot_style = "stalker_camp_builder/general/settlement_map_spot_style",
 
     enable_surplus_cap = "stalker_camp_builder/jobs/enable_surplus_cap",
+    guard_patrols = "stalker_camp_builder/jobs/guard_patrols",
     wood_stock_cap = "stalker_camp_builder/jobs/wood_stock_cap",
     scrap_stock_cap = "stalker_camp_builder/jobs/scrap_stock_cap",
     realtime_job_cook_interval_min = "stalker_camp_builder/jobs/realtime_job_cook_interval_min",
@@ -3122,6 +3124,19 @@ local function settler_job_target_lvid(npc, npc_id, my_camp, my_survivor, hub_ob
     return hub_obj.m_level_vertex_id, true, nil
 end
 
+-- the post a guard walks back to after a patrol: the same lookup as the guard row of JOB_DISPATCH
+local function guard_post_lvid(npc, npc_id, my_camp, my_survivor, hub_obj)
+    local try = JOB_DISPATCH.guard.try
+    local target_lvid, is_fb = settler_job_target_lvid(npc, npc_id, my_camp, my_survivor, hub_obj, "guard", try[1])
+    if is_fb then
+        for i = 2, #try do
+            local alt = settler_find_struct_lvid(npc, npc_id, my_camp, my_survivor, try[i])
+            if alt then return alt end
+        end
+    end
+    return target_lvid
+end
+
 local function settler_move_to_job_furniture(npc, npc_id, my_camp, my_survivor, hub_obj, now_tg,
                                              target_lvid, arrive_dist, idle_states, is_fallback, struct_id)
     local sb = stalker_camp_builder
@@ -3434,6 +3449,12 @@ function npc_on_update(npc)
     if my_survivor.temp_target_lvid and time_global() < my_survivor.temp_target_time then
         settler_move_to_job_furniture(npc, npc_id, my_camp, my_survivor, hub_obj, now_tg,
             my_survivor.temp_target_lvid, 2, anims.temp_target, true, nil)
+        return
+    end
+
+    -- guard patrols (MCM, off by default): a patrolling guard walks its loop instead of the post
+    if my_survivor.job == "guard" and sb.guard_patrol_tick
+        and sb.guard_patrol_tick(npc, npc_id, my_camp, my_survivor, hub_obj, now_tg, guard_post_lvid) then
         return
     end
 
@@ -6358,6 +6379,7 @@ function on_game_start()
     local _ = stalker_camp_builder_storage
     local _ = stalker_camp_builder_radio
     local _ = stalker_camp_builder_needs
+    local _ = stalker_camp_builder_patrol
 
     patch_alife_storage_manager()
     patch_item_artefact_binder_save()
