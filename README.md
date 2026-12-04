@@ -7,7 +7,7 @@
 
 *Build camps. Recruit survivors. Automate production. Hold the line.*
 
-![Version](https://img.shields.io/badge/version-v1.4.5-e0a43c?style=for-the-badge) ![Author](https://img.shields.io/badge/by-Damage__Zedd-8fae5a?style=for-the-badge) ![Game](https://img.shields.io/badge/S.T.A.L.K.E.R.-Anomaly%201.5.3-555555?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-v1.4.6-e0a43c?style=for-the-badge) ![Author](https://img.shields.io/badge/by-Damage__Zedd-8fae5a?style=for-the-badge) ![Game](https://img.shields.io/badge/S.T.A.L.K.E.R.-Anomaly%201.5.3-555555?style=for-the-badge)
 
 **[GAMMA Discord Thread](https://discord.com/channels/912320241713958912/1515669053606334504/1542893750408315030)** · **[Full Changelog](CHANGELOG.md)** · **[ModDB](https://www.moddb.com/mods/stalker-anomaly/addons/homestead-stalker-settlement-builder)** · **[Latest Release](https://github.com/DamageZedd/Homestead-Stalker-Settlement-Builder/releases/latest)**
 
@@ -22,7 +22,16 @@ Plant a Settlement Flag to establish a 50-meter settlement boundary. Construct b
 
 ---
 
-## 🆕 New in v1.4.5
+## 🆕 New in v1.4.6
+
+### 🚶 Guard Patrols
+Guards no longer just stand at one post: each guard walks a loop of points around the Settlement Flag, inside the settlement boundary, and stops at each point to keep watch. They drop the patrol to fight, walk back to their posts while a raid or retaliation strike is on, and pick the patrol up again afterwards. A guard you gave a post by hand keeps holding it. On by default; turn it off in MCM → Homestead → Jobs → Guard patrols.
+
+Full list in the [changelog](CHANGELOG.md).
+
+---
+
+## 📦 Previous in v1.4.5
 
 ### 🛡️ Raid & Retaliation Fixes
 Guards now spend ammo their guns actually fire, and an ammo shortage really lowers the raid's defense. Retaliation hit squads only come after outposts your side fought, a lost offline defense costs morale for a full day, and raider loot keeps part boxes of ammo as part boxes.
@@ -37,30 +46,6 @@ Request Bodyguard tells you when the settler is too far away, recruiting a settl
 Wounded settlers read Wounded instead of Off, and the status bar's ATMOS shows the real weather plus EMISSION or PSI STORM.
 
 Full list in the [changelog](CHANGELOG.md). Thanks to **devinhorowitz** for all twelve fixes.
-
----
-
-## 📦 Previous in v1.4.4
-
-### ⚔️ Settlement Retaliation Raids
-Wiping out or plundering a hostile faction's outpost now has consequences: a few in-game hours later that faction sends a hit squad against your nearest settlement, announced by an intercepted radio alert. Your raiders fight beside your guards. If you are away for more than a day, the battle is resolved from your camp's defense rating, at a cost in ammo and medicine, or in wounds and morale if the defense fails.
-
-### 🗺️ Tactical Planning Board
-A new Raider workstation (vanilla textures): a command table with a war map, recon boards and an armory crate. It holds 300 kg of weapons, ammo and grenades, gives raids +25% attack strength, and unlocks Recon Intel (defenders and stash size) in the PDA raid briefing. Raids now loot the outpost's real stash and leave the rest in its chest for you.
-
-### 🎒 Settler Inventory & Auto-Equip Lock
-Open a settler's inventory from dialogue or with the new Open Inventory button in PDA Survivors -> Orders. A per-settler Auto-Equip: ON/OFF toggle stops the Armory and Quartermaster from swapping out gear you handed them.
-
-### 🛡️ Bodyguards & Sworn Veterans
-Borrow a settler as a companion from the PDA (Request Bodyguard / Return to Settlement); they keep their job progress and earned rank. Sworn Veterans never leave the settlement when Settlers May Move On is on.
-
-### 🍞 Living Needs: Medical Care, Guard Ammo & Starvation
-Wounded settlers work at half speed until bandages or medkits from storage treat them, guards use ammo boxes during raids, a starving settlement works at half speed (MCM option), and a working water pump now really supplies free drinking water.
-
-### 🛠️ Fixes & Performance
-Fixes the "Alive" script error from despawned settlers, outposts floating on slopes, the same faction reclaiming an outpost over and over, turrets fixating on enemies behind cover, alarms going off at your own settlers, and production inputs lost when storage is full (Medic, Cook, Chemist, crafting and more). Job pause checks, PDA refreshes, binders and snapping do less work per frame.
-
-Full list in the [changelog](CHANGELOG.md).
 
 ---
 

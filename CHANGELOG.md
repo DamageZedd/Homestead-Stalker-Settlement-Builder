@@ -1,5 +1,9 @@
 # Homestead (Stalker Settlement Builder) - Changelog
 
+## v1.4.6 — Guard Patrols
+
+- **Guard patrols (MCM → Jobs → Guard patrols, on by default)**: settlers on the Guard job walk a loop of six points around the Settlement Flag, inside the camp boundary, pausing 8–20 seconds at each point to keep watch, instead of standing at one post. Points come from the level graph, so guards only walk where NPCs can. A guard with a post you set by hand keeps holding it. Guards drop the patrol to fight, walk back to their posts while a raid or retaliation strike is on, and resume from the nearest point afterwards. Nothing is saved: the route is rebuilt after a load. Turn the option off and guards hold their posts as before.
+
 ## v1.4.5 — Raid, Retaliation & Settler Fixes
 
 - **Guards use ammo their guns take**: a raid's defense took any `ammo_*` item per guard, including RPG rockets and launcher grenades, and the ammo shortage never reached the defense rating (only the toast mentioned it). Guards now take rounds their guns fire, and unsupplied guards lower the raid's defense.
