@@ -57,6 +57,30 @@ local function tint(tex)
     holo.tex = tex
 end
 
+-- Newer modded exes give a level attachment a live physics body (unfrozen, so it falls and grinds
+-- against the world every frame) and make it collidable, so HF's placement rays and the camera hit
+-- it. The hologram is only a picture: freeze the body, drop every contact, and keep it out of ray
+-- picks. Each call is looked up first, so engines without these methods are left as they were.
+local function attachment_call(att, name, ...)
+    local ok, f = pcall(function() return att[name] end)
+    if ok and type(f) == "function" then
+        return pcall(f, att, ...)
+    end
+    return false
+end
+
+local function no_contact()
+    return false
+end
+
+function make_ghost(att)
+    attachment_call(att, "ph_freeze", true)
+    attachment_call(att, "set_ph_contact_callback", no_contact)
+    attachment_call(att, "set_collidable", false)
+    attachment_call(att, "set_obstacle", false)
+    attachment_call(att, "set_cam_collide", false)
+end
+
 function remove_hologram()
     if not holo then return end
     holo = nil
@@ -79,6 +103,7 @@ local function ensure_hologram(section)
         pcall(level.remove_attachment, ATT_NAME)
         return false
     end
+    make_ghost(att)
     holo = { section = section, att = att, tex = nil }
     return true
 end

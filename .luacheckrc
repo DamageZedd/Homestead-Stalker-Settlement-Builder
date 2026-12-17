@@ -509,6 +509,7 @@ globals = {
     "release_npc_from_squad_and_smart",
     "remove_all_camp_map_spots",
     "remove_all_rival_map_spots",
+    "make_ghost",
     "remove_hologram",
     "remove_trade_route",
     "repair_equipped_weapon_and_parts",

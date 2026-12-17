@@ -1,5 +1,9 @@
 # Homestead (Stalker Settlement Builder) - Changelog
 
+## v1.4.7 — Placement Hologram Fix
+
+- **Placement hologram no longer collides with the world**: newer modded exes give a level script attachment a live, unfrozen physics body and make it collidable, so the hologram fell into and ground against the world while placing, Hideout Furniture's placement rays hit it, and models with many collision shapes (gun racks) dropped the game to a few FPS. `homestead_hologram` now freezes the hologram's body, drops all its contacts, and turns off its ray-pick, obstacle and camera collision (`ph_freeze`, `set_ph_contact_callback`, `set_collidable`, `set_obstacle`, `set_cam_collide`). Each call is skipped on exes that lack it.
+
 ## v1.4.6 — Guard Patrols
 
 - **Guard patrols (MCM → Jobs → Guard patrols, on by default)**: settlers on the Guard job walk a loop of six points around the Settlement Flag, inside the camp boundary, pausing 8–20 seconds at each point to keep watch, instead of standing at one post. Points come from the level graph, so guards only walk where NPCs can. A guard with a post you set by hand keeps holding it. Guards drop the patrol to fight, walk back to their posts while a raid or retaliation strike is on, and resume from the nearest point afterwards. Nothing is saved: the route is rebuilt after a load. Turn the option off and guards hold their posts as before.

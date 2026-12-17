@@ -7,7 +7,7 @@
 
 *Build camps. Recruit survivors. Automate production. Hold the line.*
 
-![Version](https://img.shields.io/badge/version-v1.4.6-e0a43c?style=for-the-badge) ![Author](https://img.shields.io/badge/by-Damage__Zedd-8fae5a?style=for-the-badge) ![Game](https://img.shields.io/badge/S.T.A.L.K.E.R.-Anomaly%201.5.3-555555?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-v1.4.7-e0a43c?style=for-the-badge) ![Author](https://img.shields.io/badge/by-Damage__Zedd-8fae5a?style=for-the-badge) ![Game](https://img.shields.io/badge/S.T.A.L.K.E.R.-Anomaly%201.5.3-555555?style=for-the-badge)
 
 **[GAMMA Discord Thread](https://discord.com/channels/912320241713958912/1515669053606334504/1542893750408315030)** · **[Full Changelog](CHANGELOG.md)** · **[ModDB](https://www.moddb.com/mods/stalker-anomaly/addons/homestead-stalker-settlement-builder)** · **[Latest Release](https://github.com/DamageZedd/Homestead-Stalker-Settlement-Builder/releases/latest)**
 
@@ -22,30 +22,21 @@ Plant a Settlement Flag to establish a 50-meter settlement boundary. Construct b
 
 ---
 
-## 🆕 New in v1.4.6
+## 🆕 New in v1.4.7
 
-### 🚶 Guard Patrols
-Guards no longer just stand at one post: each guard walks a loop of points around the Settlement Flag, inside the settlement boundary, and stops at each point to keep watch. They drop the patrol to fight, walk back to their posts while a raid or retaliation strike is on, and pick the patrol up again afterwards. A guard you gave a post by hand keeps holding it. On by default; turn it off in MCM → Homestead → Jobs → Guard patrols.
+### 🧊 Placement Hologram Fix
+With the newer modded exes, the placement hologram became a real physics object: it fell into the world and collided with it while you placed furniture, and pieces with many collision shapes (gun racks) dropped the game to a few FPS. The hologram is now frozen, takes no contacts and is ignored by placement rays and the camera, so it is only a picture again. Older exes are unaffected. If you turned the hologram off in MCM because of this, you can turn it back on.
 
 Full list in the [changelog](CHANGELOG.md).
 
 ---
 
-## 📦 Previous in v1.4.5
+## 📦 Previous in v1.4.6
 
-### 🛡️ Raid & Retaliation Fixes
-Guards now spend ammo their guns actually fire, and an ammo shortage really lowers the raid's defense. Retaliation hit squads only come after outposts your side fought, a lost offline defense costs morale for a full day, and raider loot keeps part boxes of ammo as part boxes.
+### 🚶 Guard Patrols
+Guards no longer just stand at one post: each guard walks a loop of points around the Settlement Flag, inside the settlement boundary, and stops at each point to keep watch. They drop the patrol to fight, walk back to their posts while a raid or retaliation strike is on, and pick the patrol up again afterwards. A guard you gave a post by hand keeps holding it. On by default; turn it off in MCM → Homestead → Jobs → Guard patrols.
 
-### 🎯 Raider Quick Send
-Picking Raider again on the Job page now sends the band at a hostile or neutral outpost first, and asks before raiding a friendly one.
-
-### 👥 Settler Fixes
-Request Bodyguard tells you when the settler is too far away, recruiting a settler back keeps Sworn Veteran and Auto-Equip, the settler inventory no longer hides items on some tabs, and a scavenger re-created mid-expedition comes home from it.
-
-### 📟 PDA
-Wounded settlers read Wounded instead of Off, and the status bar's ATMOS shows the real weather plus EMISSION or PSI STORM.
-
-Full list in the [changelog](CHANGELOG.md). Thanks to **devinhorowitz** for all twelve fixes.
+Full list in the [changelog](CHANGELOG.md).
 
 ---
 
