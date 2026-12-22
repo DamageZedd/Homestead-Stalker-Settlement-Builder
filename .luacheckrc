@@ -135,6 +135,7 @@ read_globals = {
     "ui_furniture_workshop",
     "ui_item",
     "xr_combat_ignore",
+    "xr_danger",
     "xr_motivator",
     "xr_sound",
     "z_body_health_system",

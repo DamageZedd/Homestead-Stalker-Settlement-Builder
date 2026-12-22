@@ -5,7 +5,7 @@
 -- (survivor.assigned_pos) keeps holding it.
 --
 -- Fighting is left to the engine: npc_on_update returns before this module runs while the guard
--- has an enemy, and camp_npc_move_to does nothing while it has a danger. While a raid or a
+-- has an enemy, and camp_npc_move_to does nothing while it reacts to a danger. While a raid or a
 -- retaliation strike is on (camp.active_raid), patrolling guards walk back to their post and
 -- defend from there as before; the patrol resumes from the nearest point once it is over.
 --
