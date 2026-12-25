@@ -60,8 +60,9 @@ function stalker_camp_builder.camp_npc_move_to(npc, lvid, extra_lvid)
 
     if not game_npc or not npc_id then return end
     -- combat and danger reactions set their movement once, when they start; a walk set here
-    -- would override it
-    if game_npc:best_enemy() or game_npc:best_danger() then return end
+    -- would override it. xr_danger says whether the NPC is reacting: best_danger() is only what
+    -- the engine remembers, and it keeps a shot or a body for minutes after the reaction is over
+    if game_npc:best_enemy() or xr_danger.has_danger(game_npc) then return end
 
     -- Normalize destination vertex:
     -- Could be called as (npc, lvid), (npc, target_pos, target_lvid), or (npc, target_pos)

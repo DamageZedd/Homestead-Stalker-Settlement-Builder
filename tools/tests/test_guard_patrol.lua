@@ -240,6 +240,37 @@ do
     level.vertex_id = old_vid
 end
 
+-- the real camp_npc_move_to: a fight or a danger reaction stops the walk, a danger the engine only
+-- remembers does not (loaded last: it replaces the mock above)
+do
+    game_object = { level_path = 1 }
+    move = { walk = 0, standing = 1 }
+    anim = { free = 1 }
+    xr_danger = { has_danger = function(npc) return db.storage[npc:id()].danger_flag == true end }
+    sb.camp_npc_released = {}
+    dofile("00_Core/gamedata/scripts/stalker_camp_builder_npc.script")
+    local function walks(enemy, remembered, reacting)
+        local npc = make_npc(800, 8, 0)
+        db.storage[800] = { danger_flag = reacting }
+        function npc:best_enemy() return enemy end
+        function npc:best_danger() return remembered end
+        function npc:level_vertex_id() return level.vertex_id(self.pos) end
+        function npc:set_dest_level_vertex_id(id) self.dest = id end
+        function npc:set_movement_type(m) self.movement = m end
+        function npc:set_path_type() end
+        function npc:set_body_state() end
+        function npc:set_mental_state() end
+        local to = level.vertex_id(vec(20, 0, 0))
+        sb.camp_npc_move_to(npc, to)
+        return npc.dest == to and npc.movement == move.walk
+    end
+    local shot, enemy = {}, {}
+    eq(walks(nil, nil, false), true, "move_to: walks")
+    eq(walks(nil, shot, false), true, "move_to: walks with an old shot in memory")
+    eq(walks(nil, shot, true), false, "move_to: a danger reaction stops it")
+    eq(walks(enemy, nil, false), false, "move_to: an enemy stops it")
+end
+
 -- wiring: defaults, MCM, strings, the hook in npc_on_update, the module load ---------------------
 local function read(p) local f = assert(io.open(p, "rb")); local s = f:read("*a"); f:close(); return s end
 do
