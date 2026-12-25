@@ -1,5 +1,9 @@
 # Homestead (Stalker Settlement Builder) - Changelog
 
+## v1.4.8 — Guard Patrol Fix
+
+- **Guards walk again once a danger reaction is over** (#439, by devinhorowitz): `camp_npc_move_to` refused to walk while `best_danger()` was set, but the engine remembers a shot or a body for minutes after the NPC stops reacting, so one shot in earshot froze patrols (and other camp walks: posts, the leash, refugees, rival patrols). It now asks `xr_danger.has_danger(npc)`, the danger evaluator's own result. An enemy or a live danger reaction still stops the walk.
+
 ## v1.4.7 — Placement Hologram Fix
 
 - **Placement hologram no longer collides with the world**: newer modded exes give a level script attachment a live, unfrozen physics body and make it collidable, so the hologram fell into and ground against the world while placing, Hideout Furniture's placement rays hit it, and models with many collision shapes (gun racks) dropped the game to a few FPS. `homestead_hologram` now freezes the hologram's body, drops all its contacts, and turns off its ray-pick, obstacle and camera collision (`ph_freeze`, `set_ph_contact_callback`, `set_collidable`, `set_obstacle`, `set_cam_collide`). Each call is skipped on exes that lack it.

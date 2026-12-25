@@ -7,7 +7,7 @@
 
 *Build camps. Recruit survivors. Automate production. Hold the line.*
 
-![Version](https://img.shields.io/badge/version-v1.4.7-e0a43c?style=for-the-badge) ![Author](https://img.shields.io/badge/by-Damage__Zedd-8fae5a?style=for-the-badge) ![Game](https://img.shields.io/badge/S.T.A.L.K.E.R.-Anomaly%201.5.3-555555?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-v1.4.8-e0a43c?style=for-the-badge) ![Author](https://img.shields.io/badge/by-Damage__Zedd-8fae5a?style=for-the-badge) ![Game](https://img.shields.io/badge/S.T.A.L.K.E.R.-Anomaly%201.5.3-555555?style=for-the-badge)
 
 **[GAMMA Discord Thread](https://discord.com/channels/912320241713958912/1515669053606334504/1542893750408315030)** · **[Full Changelog](CHANGELOG.md)** · **[ModDB](https://www.moddb.com/mods/stalker-anomaly/addons/homestead-stalker-settlement-builder)** · **[Latest Release](https://github.com/DamageZedd/Homestead-Stalker-Settlement-Builder/releases/latest)**
 
@@ -22,19 +22,19 @@ Plant a Settlement Flag to establish a 50-meter settlement boundary. Construct b
 
 ---
 
-## 🆕 New in v1.4.7
+## 🆕 New in v1.4.8
 
-### 🧊 Placement Hologram Fix
-With the newer modded exes, the placement hologram became a real physics object: it fell into the world and collided with it while you placed furniture, and pieces with many collision shapes (gun racks) dropped the game to a few FPS. The hologram is now frozen, takes no contacts and is ignored by placement rays and the camera, so it is only a picture again. Older exes are unaffected. If you turned the hologram off in MCM because of this, you can turn it back on.
+### 🚶 Guard Patrol Fix
+One gunshot within earshot could stop guards from patrolling for minutes: they kept waiting on a danger the game still remembered after they had stopped reacting to it. Guards now walk their loop again as soon as the danger reaction is over. An enemy or a danger they are still reacting to still stops them. Thanks to devinhorowitz for the fix.
 
 Full list in the [changelog](CHANGELOG.md).
 
 ---
 
-## 📦 Previous in v1.4.6
+## 📦 Previous in v1.4.7
 
-### 🚶 Guard Patrols
-Guards no longer just stand at one post: each guard walks a loop of points around the Settlement Flag, inside the settlement boundary, and stops at each point to keep watch. They drop the patrol to fight, walk back to their posts while a raid or retaliation strike is on, and pick the patrol up again afterwards. A guard you gave a post by hand keeps holding it. On by default; turn it off in MCM → Homestead → Jobs → Guard patrols.
+### 🧊 Placement Hologram Fix
+With the newer modded exes, the placement hologram became a real physics object: it fell into the world and collided with it while you placed furniture, and pieces with many collision shapes (gun racks) dropped the game to a few FPS. The hologram is now frozen, takes no contacts and is ignored by placement rays and the camera, so it is only a picture again. Older exes are unaffected. If you turned the hologram off in MCM because of this, you can turn it back on.
 
 Full list in the [changelog](CHANGELOG.md).
 
